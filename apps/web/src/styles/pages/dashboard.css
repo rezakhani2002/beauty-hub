@@ -1,0 +1,335 @@
+.dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--bg-page);
+}
+
+@media (min-width: 768px) {
+  .dashboard-layout {
+    flex-direction: row;
+  }
+}
+
+/* Mobile Header */
+.mobile-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+
+@media (min-width: 768px) {
+  .d-md-none {
+    display: none !important;
+  }
+}
+
+/* Sidebar Overlay */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(4px);
+  z-index: var(--z-modal-backdrop);
+}
+
+@media (min-width: 768px) {
+  .sidebar-overlay {
+    display: none;
+  }
+}
+
+/* Sidebar */
+.dashboard-sidebar {
+  position: fixed;
+  inset-y: 0;
+  right: 0;
+  width: var(--sidebar-width);
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-light);
+  z-index: var(--z-modal);
+  transform: translateX(100%);
+  transition: transform var(--transition-spring);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-glass);
+}
+
+.dashboard-sidebar.open {
+  transform: translateX(0);
+}
+
+@media (min-width: 768px) {
+  .dashboard-sidebar {
+    position: static;
+    transform: none;
+    height: calc(100vh - var(--space-8));
+    margin: var(--space-4) var(--space-4) var(--space-4) 0;
+    position: sticky;
+    top: var(--space-4);
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.sidebar-header {
+  padding: var(--space-6);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.logo-text {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-extrabold);
+  color: var(--color-primary-600);
+}
+
+.user-profile {
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-100);
+  color: var(--color-primary-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+}
+
+.user-role {
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-500);
+}
+
+.sidebar-nav {
+  flex-grow: 1;
+  padding: var(--space-4) 0;
+  overflow-y: auto;
+}
+
+.sidebar-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-xl);
+  margin: 0 var(--space-4);
+  color: var(--color-neutral-600);
+  transition: all 0.2s ease;
+  font-weight: var(--font-weight-medium);
+}
+
+.nav-link:hover {
+  background-color: var(--color-neutral-50);
+  color: var(--color-neutral-900);
+}
+
+.nav-link.active {
+  background-color: var(--color-primary-500);
+  color: var(--color-neutral-0);
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.2);
+}
+
+.sidebar-footer {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border-light);
+}
+
+.text-danger {
+  color: var(--color-error-500);
+}
+
+.text-danger:hover {
+  background-color: var(--color-error-100);
+  color: var(--color-error-500);
+}
+
+/* Main Content Area */
+.dashboard-main {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Topbar for Desktop */
+.dashboard-topbar {
+  display: none;
+  padding: var(--space-4) var(--space-8);
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--space-4) var(--space-4) 0 var(--space-4);
+  background: var(--bg-surface);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 768px) {
+  .dashboard-topbar {
+    display: flex;
+  }
+}
+
+.topbar-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.dashboard-content-wrapper {
+  padding: var(--space-4);
+  flex-grow: 1;
+}
+
+@media (min-width: 768px) {
+  .dashboard-content-wrapper {
+    padding: var(--space-6) var(--space-8);
+  }
+}
+
+/* Common Dashboard Components */
+/* .dashboard-header is fully defined at the bottom of this file with card styling */
+
+.dashboard-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+}
+
+/* SaaS Cards */
+.saas-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.saas-table-container {
+  overflow-x: auto;
+}
+
+.saas-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.saas-table th {
+  background: var(--color-neutral-50);
+  color: var(--color-neutral-500);
+  font-weight: var(--font-weight-semibold);
+  text-align: right;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.saas-table td {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+  color: var(--color-neutral-700);
+}
+
+.saas-table tr:last-child td {
+  border-bottom: none;
+}
+
+.saas-table tr:hover td {
+  background: var(--color-neutral-50);
+}
+
+/* ---- react-multi-date-picker overrides ---- */
+/* Ensure the popup calendar floats above all page content */
+.rmdp-wrapper,
+.rmdp-shadow {
+  z-index: var(--z-popover) !important;
+  position: absolute !important;
+}
+
+.rmdp-container {
+  position: relative;
+}
+
+/* Make the date input look consistent with our design system */
+.rmdp-input,
+input.input-field {
+  height: 40px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+}
+
+/* ---- Dashboard Page Header Improvements ---- */
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  background: var(--bg-surface);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard-header .dashboard-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+  margin: 0;
+  flex-shrink: 0;
+}
+
+/* Ensure date picker doesn't break onto a new line unexpectedly */
+.dashboard-header > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
+}

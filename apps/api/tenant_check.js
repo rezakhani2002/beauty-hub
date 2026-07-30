@@ -1,0 +1,1 @@
+const { PrismaClient } = require('@prisma/client'); const prisma = new PrismaClient(); async function run() { const tenants = await prisma.tenant.findMany({ select: { id: true, name: true, slug: true, type: true, city: true, neighborhood: true, address: true, description: true } }); console.log(JSON.stringify(tenants, null, 2)); } run().finally(() => prisma.$disconnect());

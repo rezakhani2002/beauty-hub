@@ -1,0 +1,62 @@
+# BeautyHub Slot Validation Manual Tests
+# Pre-requisite: You need to have at least one Tenant and two Specialists created in your database.
+# Fill in these IDs from your Swagger UI before running the requests:
+
+@baseUrl = http://localhost:8080/api
+@tenantId = your-tenant-slug-or-id
+@specialist1Id = specialist-1-uuid
+@specialist2Id = specialist-2-uuid
+@serviceId = your-service-uuid
+@date = 2026-06-25
+@clientId = client-1-uuid
+@clientPhone = 09121112233
+
+### Scenario 1: GET available slots for the first specialist (Without clientId)
+# Expected: 200 OK
+# Outcome: Should return a list of available 15-minute intervals. Pick one starting time (e.g., 09:00:00Z) for Scenario 2.
+GET {{baseUrl}}/specialists/{{specialist1Id}}/availability?tenantId={{tenantId}}&date={{date}}&duration=60
+
+###
+
+### Scenario 2: POST a successful appointment booking
+# Expected: 201 Created
+# Outcome: Successfully locks a 60-minute time block (e.g., 09:00 to 10:00).
+# Note: Using the walk-in feature automatically creates a client profile if they don't exist!
+POST {{baseUrl}}/appointments/walk-in
+Content-Type: application/json
+
+{
+  "tenantId": "{{tenantId}}",
+  "specialistId": "{{specialist1Id}}",
+  "serviceIds": ["{{serviceId}}"],
+  "startTime": "{{date}}T09:00:00Z",
+  "walkInClient": {
+    "phone": "{{clientPhone}}",
+    "firstName": "Test",
+    "lastName": "User"
+  }
+}
+
+###
+
+### Scenario 3: POST a conflicting booking using the same Client, DIFFERENT Specialist
+# Expected: 409 Conflict
+# Outcome: Throws "شما در این زمان یک نوبت دیگر دارید (تداخل زمانی)." because the client is already booked at 09:00.
+# Note: Here we pass the explicit `clientId` since we already created the user in Scenario 2.
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "tenantId": "{{tenantId}}",
+  "specialistId": "{{specialist2Id}}",
+  "clientId": "{{clientId}}",
+  "serviceIds": ["{{serviceId}}"],
+  "startTime": "{{date}}T09:15:00Z"
+}
+
+###
+
+### Scenario 4: GET available slots for the first specialist (WITH clientId)
+# Expected: 200 OK
+# Outcome: The slots between 09:00 and 10:00 will now show `isAvailable: false` because they overlap with the client's existing agenda!
+GET {{baseUrl}}/specialists/{{specialist1Id}}/availability?tenantId={{tenantId}}&date={{date}}&duration=60&clientId={{clientId}}

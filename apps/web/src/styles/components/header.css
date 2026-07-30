@@ -1,0 +1,87 @@
+/* apps/web/src/styles/components/header.css */
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height, 80px);
+  z-index: var(--z-fixed, 1030);
+  background: rgba(255, 255, 255, 0.15);
+  /* More transparent for true glass effect */
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-8);
+  transition: all var(--transition-base);
+}
+
+.app-header-content {
+  width: 100%;
+  max-width: var(--max-width, 1200px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-header-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-primary-900);
+  font-weight: var(--font-weight-extrabold);
+  font-size: var(--font-size-2xl);
+  text-decoration: none;
+  transition: color var(--transition-base), text-shadow var(--transition-base);
+}
+
+.app-header-logo svg {
+  color: var(--color-primary-600);
+  transition: color var(--transition-base), filter var(--transition-base);
+}
+
+.app-header.scrolled .app-header-logo {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.app-header.scrolled .app-header-logo svg {
+  color: #ffffff;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.app-header-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.app-header-nav-link {
+  color: var(--color-neutral-700);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-base);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.app-header-nav-link:hover {
+  color: var(--color-primary-600);
+}
+
+.app-header.scrolled .app-header-nav-link {
+  color: #ffffff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+}
+
+.app-header.scrolled .app-header-nav-link:hover {
+  color: var(--color-primary-200);
+}
+
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}

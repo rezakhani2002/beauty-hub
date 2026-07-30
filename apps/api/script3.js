@@ -1,0 +1,1 @@
+const { PrismaClient } = require('@prisma/client'); const prisma = new PrismaClient(); async function run() { const apts = await prisma.appointment.findMany({ select: { id: true, status: true, client: { select: { firstName: true } } }, orderBy: { startTime: 'desc' }, take: 10 }); console.log(JSON.stringify(apts, null, 2)); } run();

@@ -1,0 +1,209 @@
+/* ============================================
+   BeautyHub — Clinic Profile SaaS Layout
+   ============================================ */
+
+.profile-container {
+  background-color: var(--bg-page);
+  min-height: 100vh;
+}
+
+/* Premium Header Banner */
+.profile-hero {
+  position: relative;
+  height: 300px;
+  background: linear-gradient(135deg, var(--color-neutral-100), var(--color-neutral-200));
+  display: flex;
+  align-items: flex-end;
+  padding: 0 5vw;
+}
+
+.profile-hero-content {
+  background: var(--bg-surface);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-6) var(--space-8);
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--border-light);
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  transform: translateY(50%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 10;
+}
+
+@media (max-width: 768px) {
+  .profile-hero-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.profile-title {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-extrabold);
+  color: var(--color-neutral-900);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.badge-verified {
+  font-size: var(--font-size-xs);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-success-100);
+  color: var(--color-success-500);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.profile-meta-row {
+  display: flex;
+  gap: var(--space-6);
+  color: var(--color-neutral-500);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-2);
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Main Content Area */
+.profile-main {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: calc(150px + var(--space-12)) 5vw var(--space-24) 5vw;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+}
+
+@media (min-width: 992px) {
+  .profile-main {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.section-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-8);
+  margin-bottom: var(--space-6);
+}
+
+.section-heading {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+  margin-block-end: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+}
+
+/* Services List */
+.category-block {
+  margin-block-end: var(--space-8);
+}
+
+.category-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-600);
+  margin-block-end: var(--space-4);
+}
+
+.service-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  margin-block-end: var(--space-3);
+  transition: all 0.2s ease;
+}
+
+.service-item:hover {
+  background: var(--bg-page);
+  border-color: var(--color-primary-200);
+}
+
+.service-details h4 {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-900);
+  margin: 0 0 4px 0;
+}
+
+.service-duration {
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-500);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.service-price {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+}
+
+/* Booking Sidebar Component */
+.booking-widget {
+  background: var(--bg-surface);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-6);
+  position: sticky;
+  top: var(--space-24);
+}
+
+.widget-price-info {
+  margin-block-end: var(--space-6);
+}
+
+.widget-price-info p {
+  color: var(--color-neutral-500);
+  font-size: var(--font-size-sm);
+}
+
+.book-action-btn {
+  width: 100%;
+  background: var(--color-primary-500);
+  color: var(--color-neutral-0);
+  border: none;
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(225, 29, 72, 0.2);
+}
+
+.book-action-btn:hover {
+  background: var(--color-primary-600);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(225, 29, 72, 0.3);
+}

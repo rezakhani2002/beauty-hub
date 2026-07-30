@@ -1,0 +1,465 @@
+// ============================================
+// BeautyHub — Prisma Schema
+// ============================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum UserRole {
+  SUPER_ADMIN
+  OWNER
+  CLIENT
+  SPECIALIST
+  RECEPTIONIST
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum TenantType {
+  SALON
+  CLINIC
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  CANCEL_REQUESTED  // Client has requested cancellation; awaiting staff review
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+}
+
+enum DayOfWeek {
+  SATURDAY  // 0
+  SUNDAY    // 1
+  MONDAY    // 2
+  TUESDAY   // 3
+  WEDNESDAY // 4
+  THURSDAY  // 5
+  FRIDAY    // 6
+}
+
+enum ScheduleOverrideType {
+  DAY_OFF
+  CUSTOM_HOURS
+}
+
+enum SmsType {
+  OTP
+  REMINDER
+  POST_CARE
+  BIRTHDAY
+}
+
+enum SmsStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+// ============================================
+// AUTH / USERS
+// ============================================
+
+model User {
+  id        String   @id @default(uuid())
+  phone     String   @unique
+  firstName String?  @map("first_name")
+  lastName  String?  @map("last_name")
+  gender    Gender?
+  role      UserRole @default(CLIENT)
+  isActive  Boolean  @default(true) @map("is_active")
+
+  // A user may belong to a tenant (specialists, receptionists)
+  // Clients and super admins have null tenantId
+  tenantId String? @map("tenant_id")
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  // Refresh token for JWT rotation
+  refreshToken String? @map("refresh_token")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  ownedTenants      Tenant[]            @relation("TenantOwner")
+  specialistProfile SpecialistProfile?
+  appointments      Appointment[]       @relation("ClientAppointments")
+  cancelledBy       Appointment[]       @relation("CancelledByUser")
+  clientProfiles    ClientProfile[]
+
+  @@map("users")
+}
+
+model OtpCode {
+  id        String   @id @default(uuid())
+  phone     String
+  code      String   // Hashed
+  expiresAt DateTime @map("expires_at")
+  verified  Boolean  @default(false)
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([phone, verified])
+  @@map("otp_codes")
+}
+
+// ============================================
+// TENANT / BUSINESS
+// ============================================
+
+model Tenant {
+  id          String     @id @default(uuid())
+  name        String
+  slug        String     @unique
+  type        TenantType
+  phone       String
+  address     String
+  description String?
+
+  // Location hierarchy
+  provinceId     Int @map("province_id")
+  cityId         Int @map("city_id")
+  districtId     Int @map("district_id")
+  neighborhoodId Int @map("neighborhood_id")
+
+  province     Province     @relation(fields: [provinceId], references: [id])
+  city         City         @relation(fields: [cityId], references: [id])
+  district     District     @relation(fields: [districtId], references: [id])
+  neighborhood Neighborhood @relation(fields: [neighborhoodId], references: [id])
+
+  logoUrl    String?  @map("logo_url")
+  isActive   Boolean  @default(true) @map("is_active")
+  isVerified Boolean  @default(false) @map("is_verified")
+
+  // Owner
+  ownerId String @map("owner_id")
+  owner   User   @relation("TenantOwner", fields: [ownerId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  users              User[]
+  services           Service[]
+  specialistProfiles SpecialistProfile[]
+  weeklySchedules    WeeklySchedule[]
+  scheduleOverrides  ScheduleOverride[]
+  appointments       Appointment[]
+  appointmentServices AppointmentService[]
+  payments           Payment[]
+  smsLogs            SmsLog[]
+  clientProfiles     ClientProfile[]
+
+  @@index([provinceId, cityId, districtId, neighborhoodId])
+  @@index([type, isActive, isVerified])
+  @@map("tenants")
+}
+
+// ============================================
+// LOCATION (4-Level Hierarchy)
+// ============================================
+
+model Province {
+  id     Int    @id @default(autoincrement())
+  name   String
+
+  cities  City[]
+  tenants Tenant[]
+
+  @@map("provinces")
+}
+
+model City {
+  id         Int    @id @default(autoincrement())
+  name       String
+  provinceId Int    @map("province_id")
+  province   Province @relation(fields: [provinceId], references: [id])
+
+  districts District[]
+  tenants   Tenant[]
+
+  @@index([provinceId])
+  @@map("cities")
+}
+
+model District {
+  id     Int    @id @default(autoincrement())
+  name   String
+  cityId Int    @map("city_id")
+  city   City   @relation(fields: [cityId], references: [id])
+
+  neighborhoods Neighborhood[]
+  tenants       Tenant[]
+
+  @@index([cityId])
+  @@map("districts")
+}
+
+model Neighborhood {
+  id         Int    @id @default(autoincrement())
+  name       String
+  districtId Int    @map("district_id")
+  district   District @relation(fields: [districtId], references: [id])
+
+  tenants Tenant[]
+
+  @@index([districtId])
+  @@map("neighborhoods")
+}
+
+// ============================================
+// SERVICE CATALOG (Global & Tenant)
+// ============================================
+
+model GlobalServiceCategory {
+  id        String     @id @default(uuid())
+  name      String
+  type      TenantType
+  sortOrder Int        @default(0) @map("sort_order")
+
+  globalServices GlobalService[]
+
+  @@map("global_service_categories")
+}
+
+model GlobalService {
+  id          String                @id @default(uuid())
+  categoryId  String                @map("category_id")
+  category    GlobalServiceCategory @relation(fields: [categoryId], references: [id])
+  name        String                @unique
+  description String?
+
+  tenantServices Service[]
+
+  @@map("global_services")
+}
+
+model Service {
+  id                   String          @id @default(uuid())
+  tenantId             String          @map("tenant_id")
+  tenant               Tenant          @relation(fields: [tenantId], references: [id])
+  globalServiceId      String          @map("global_service_id")
+  globalService        GlobalService   @relation(fields: [globalServiceId], references: [id])
+  
+  isActive             Boolean         @default(true) @map("is_active")
+  postCareInstructions String?         @map("post_care_instructions")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  appointmentServices AppointmentService[]
+  specialistServices  SpecialistService[]
+
+  @@index([tenantId, globalServiceId])
+  @@index([tenantId, isActive])
+  @@map("services")
+}
+
+// ============================================
+// SPECIALIST / SCHEDULING
+// ============================================
+
+model SpecialistProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique @map("user_id")
+  user        User     @relation(fields: [userId], references: [id])
+  tenantId    String   @map("tenant_id")
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  bio         String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  weeklySchedules   WeeklySchedule[]
+  scheduleOverrides ScheduleOverride[]
+  appointments      Appointment[]
+  specialistServices SpecialistService[]
+
+  @@index([tenantId])
+  @@map("specialist_profiles")
+}
+
+model SpecialistService {
+  id              String            @id @default(uuid())
+  specialistId    String            @map("specialist_id")
+  specialist      SpecialistProfile @relation(fields: [specialistId], references: [id])
+  serviceId       String            @map("service_id")
+  service         Service           @relation(fields: [serviceId], references: [id])
+  durationMinutes Int               @default(30) @map("duration_minutes")
+  price           Decimal           @db.Decimal(12, 0)
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([specialistId, serviceId])
+  @@index([specialistId])
+  @@index([serviceId])
+  @@map("specialist_services")
+}
+
+model WeeklySchedule {
+  id           String    @id @default(uuid())
+  specialistId String    @map("specialist_id")
+  specialist   SpecialistProfile @relation(fields: [specialistId], references: [id])
+  tenantId     String    @map("tenant_id")
+  tenant       Tenant    @relation(fields: [tenantId], references: [id])
+  dayOfWeek    DayOfWeek @map("day_of_week")
+  startTime    String    @map("start_time") // "HH:mm" format
+  endTime      String    @map("end_time")   // "HH:mm" format
+  isActive     Boolean   @default(true) @map("is_active")
+
+  @@unique([specialistId, dayOfWeek])
+  @@index([tenantId])
+  @@map("weekly_schedules")
+}
+
+model ScheduleOverride {
+  id           String               @id @default(uuid())
+  specialistId String               @map("specialist_id")
+  specialist   SpecialistProfile    @relation(fields: [specialistId], references: [id])
+  tenantId     String               @map("tenant_id")
+  tenant       Tenant               @relation(fields: [tenantId], references: [id])
+  date         DateTime             @db.Date
+  type         ScheduleOverrideType
+  startTime    String?              @map("start_time")
+  endTime      String?              @map("end_time")
+  reason       String?
+
+  @@unique([specialistId, date])
+  @@index([tenantId])
+  @@map("schedule_overrides")
+}
+
+// ============================================
+// BOOKING ENGINE
+// ============================================
+
+model Appointment {
+  id                 String            @id @default(uuid())
+  tenantId           String            @map("tenant_id")
+  tenant             Tenant            @relation(fields: [tenantId], references: [id])
+  clientId           String            @map("client_id")
+  client             User              @relation("ClientAppointments", fields: [clientId], references: [id])
+  specialistId       String            @map("specialist_id")
+  specialist         SpecialistProfile @relation(fields: [specialistId], references: [id])
+  status             AppointmentStatus @default(PENDING)
+  startTime          DateTime          @map("start_time")
+  endTime            DateTime          @map("end_time")
+  totalPrice         Decimal           @map("total_price") @db.Decimal(12, 0)
+  totalDurationMinutes Int             @map("total_duration_minutes")
+  isWalkIn           Boolean           @default(false) @map("is_walk_in")
+  notes              String?
+  cancelledById      String?           @map("cancelled_by_id")
+  cancelledBy        User?             @relation("CancelledByUser", fields: [cancelledById], references: [id])
+  cancelReason       String?           @map("cancel_reason")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  services AppointmentService[]
+  payment  Payment?
+
+  @@index([tenantId, startTime])
+  @@index([tenantId, specialistId, startTime])
+  @@index([tenantId, clientId])
+  @@index([tenantId, status])
+  @@map("appointments")
+}
+
+model AppointmentService {
+  id              String      @id @default(uuid())
+  appointmentId   String      @map("appointment_id")
+  appointment     Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  tenantId        String      @map("tenant_id")
+  tenant          Tenant      @relation(fields: [tenantId], references: [id])
+  serviceId       String      @map("service_id")
+  service         Service     @relation(fields: [serviceId], references: [id])
+  price           Decimal     @db.Decimal(12, 0) // Snapshot at booking time
+  durationMinutes Int         @map("duration_minutes")   // Snapshot
+  sortOrder       Int         @default(0) @map("sort_order")
+
+  @@index([appointmentId])
+  @@map("appointment_services")
+}
+
+// ============================================
+// PAYMENT (MVP — basic recording only)
+// ============================================
+
+model Payment {
+  id            String        @id @default(uuid())
+  tenantId      String        @map("tenant_id")
+  tenant        Tenant        @relation(fields: [tenantId], references: [id])
+  appointmentId String        @unique @map("appointment_id")
+  appointment   Appointment   @relation(fields: [appointmentId], references: [id])
+  amount        Decimal       @db.Decimal(12, 0)
+  paymentMethod PaymentMethod @map("payment_method")
+  paidAt        DateTime      @map("paid_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  @@index([tenantId, paidAt])
+  @@map("payments")
+}
+
+// ============================================
+// SMS LOG
+// ============================================
+
+model SmsLog {
+  id               String    @id @default(uuid())
+  tenantId         String?   @map("tenant_id")
+  tenant           Tenant?   @relation(fields: [tenantId], references: [id])
+  phone            String
+  type             SmsType
+  content          String
+  status           SmsStatus @default(QUEUED)
+  providerResponse Json?     @map("provider_response")
+  sentAt           DateTime? @map("sent_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  @@index([phone])
+  @@index([tenantId])
+  @@map("sms_logs")
+}
+
+// ============================================
+// CLIENT / CRM
+// ============================================
+
+model ClientProfile {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  user        User     @relation(fields: [userId], references: [id])
+  tenantId    String   @map("tenant_id")
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  notes       String?  @db.Text
+  
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, userId])
+  @@map("client_profiles")
+}
